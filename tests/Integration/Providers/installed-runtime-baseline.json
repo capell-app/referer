@@ -4,13 +4,13 @@
     "scenarios": {
         "default": {
             "source": {
-                "ref": "c92ce184be4d91c372f35ca125ea25f6c1308599",
-                "commit": "c92ce184be4d91c372f35ca125ea25f6c1308599",
+                "ref": "HEAD",
+                "commit": "3c096a9940bb7f6d79d427014b15d6d3c7b7fcd2",
                 "providers": {
                     "Providers/AdminServiceProvider.php": "7679cce4da4e14d6a3f746e92d44422a508cfdb0ae5d16de59d6e74485b9bd3d",
-                    "Providers/ConsoleServiceProvider.php": "a461eff77d5bd022fe669bac0c3960567e4af265e61c7e7a3d9cc5b7440a87d4",
+                    "Providers/ConsoleServiceProvider.php": "7f9ff69aa0546a026ca496d8f08e19011db2298d3aa7c446dc188ff053445531",
                     "Providers/MigrationMetadataServiceProvider.php": "bcbdf8d194600795a46d06a91595382477f59eae7a1f8c7f925cea7766d65c64",
-                    "Providers/RefererServiceProvider.php": "fa4618ba3788555266710cf2568bda63f82b8da9fbbfdfce4f0c6a55d0ebc306"
+                    "Providers/RefererServiceProvider.php": "40d42560f64710b8c72c8b888d35313314c0f250e7915f605037864a44a5c441"
                 },
                 "configure": null
             },

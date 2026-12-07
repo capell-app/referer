@@ -37,6 +37,7 @@
     "contributes": [
         {
             "type": "admin-page",
+            "label": "Referrers",
             "class": "Capell\\Referer\\Manifest\\RefererAdminPageContribution",
             "pageClass": "Capell\\Referer\\Filament\\Pages\\RefererPage",
             "labelKey": "capell-referer::package.navigation",
@@ -99,6 +100,9 @@
             "checkClass": "Capell\\Referer\\Health\\RefererHealthCheck"
         }
     ],
+    "uninstall": {
+        "dataBehaviour": "keeps"
+    },
     "database": {
         "migrations": true,
         "settings": false,
