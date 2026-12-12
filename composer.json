@@ -9,7 +9,7 @@
         "filamentphp"
     ],
     "homepage": "https://github.com/capell-app/referer",
-    "license": "proprietary",
+    "license": "MIT",
     "authors": [
         {
             "name": "Capell Team",

@@ -11,7 +11,7 @@ Each count is a page Capell builds for an arrival, so a reload can count again a
 The admin report offers preset periods up to all time, or a custom range, for each site you can see.
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/referer).
-- **Licence:** Check the licence terms on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/referer).
+- **Licence:** Published under MIT in `composer.json`.
 - **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.78`, `capell-app/core ^1.0.87`, `capell-app/frontend ^1.0.71`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.5`, `spatie/laravel-package-tools ^1.14.1`, `spatie/laravel-referer ^1.9`.
 - **Install:** `composer require capell-app/referer:@beta`.
 
