@@ -16,7 +16,7 @@ return [
         'storage_failed' => 'Referrer counter storage is unavailable.',
         'storage_remediation' => 'Run the Referers package migrations.',
         'middleware_label' => 'Referrer: public visit tracking registered',
-        'middleware_passed' => 'The referrer middleware is registered after the anonymous HTML cache boundary.',
+        'middleware_passed' => 'The referrer middleware is registered, so pages served from a stored copy are counted too.',
         'middleware_failed' => 'The referrer middleware is not registered.',
         'middleware_remediation' => 'Clear the application bootstrap cache and verify the package is installed.',
         'write_label' => 'Referrer: visit counts writable',

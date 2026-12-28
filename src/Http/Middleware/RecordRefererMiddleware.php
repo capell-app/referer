@@ -7,9 +7,7 @@ namespace Capell\Referer\Http\Middleware;
 use Capell\Core\Models\Site;
 use Capell\Frontend\Contracts\FrontendContextReader;
 use Capell\Frontend\Support\Http\CrawlerDetector;
-use Capell\Referer\Actions\RecordRefererCountAction;
-use Capell\Referer\Actions\ResolveReferralSourceAction;
-use Capell\Referer\Data\ReferralSourceData;
+use Capell\Referer\Actions\RecordRefererVisitAction;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -29,25 +27,22 @@ final class RecordRefererMiddleware
         }
 
         $response = $next($request);
+        $storedCopy = $response->headers->get('X-Frontend-Cache') === 'HIT';
 
-        if ($response->getStatusCode() !== Response::HTTP_OK
-            || $response->isRedirection()
-            || ! str_contains(strtolower((string) $response->headers->get('Content-Type')), 'text/html')) {
+        if (! $this->answersWithAPage($response, $storedCopy)) {
             return $response;
         }
 
         try {
+            // Read now: this only looks at what the request already loaded, and is emptied before the next one.
             $site = $this->frontendContext->site();
 
-            if (! $site instanceof Site || $this->frontendContext->isError()) {
+            if ($this->frontendContext->isError() || (! $site instanceof Site && ! $storedCopy)) {
                 return $response;
             }
 
-            $source = ResolveReferralSourceAction::run($request, $site);
-
-            if ($source instanceof ReferralSourceData) {
-                RecordRefererCountAction::run($site, $source);
-            }
+            // Runs once the visitor has the page, so counting adds no query to the wait, stored copy or not.
+            defer(static fn () => RecordRefererVisitAction::run($request, $site));
         } catch (Throwable) {
             // Referral measurement is strictly best-effort and cannot change page delivery.
         }
@@ -55,9 +50,23 @@ final class RecordRefererMiddleware
         return $response;
     }
 
+    /** A browser that still holds a stored page gets a 304, which names no content type. */
+    private function answersWithAPage(Response $response, bool $storedCopy): bool
+    {
+        return match ($response->getStatusCode()) {
+            Response::HTTP_OK => str_contains(strtolower((string) $response->headers->get('Content-Type')), 'text/html'),
+            Response::HTTP_NOT_MODIFIED => $storedCopy,
+            default => false,
+        };
+    }
+
     private function shouldInspect(Request $request): bool
     {
         if (config('capell-referer.enabled', true) !== true || ! $request->isMethod('GET')) {
+            return false;
+        }
+
+        if ((string) $request->headers->get('referer') === '') {
             return false;
         }
 

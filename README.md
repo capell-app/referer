@@ -2,17 +2,17 @@
 
 <!-- prettier-ignore-start -->
 
-Arrivals from search and social sites are counted by name, with a report in the admin and a card on your dashboard. Google, Facebook and six other well-known sites are named, and every other website is grouped as Other external. A developer must add any other site you want named.
+Arrivals from search and social sites are counted by name, with a report in the admin and a card on your dashboard. Google, Facebook and six other well-known sites are named. ChatGPT and four other assistants are grouped as AI assistants, and every other website as Other external. A developer must add any other site you want named.
 
 Referers stores only counts, one for each site, each day and each label, plus a running total for each site and label. No IP address, cookie, page address or individual visit is kept. Visits from your own site or with no referring site are ignored, and percentages are shares of the arrivals counted.
 
-Each count is a page Capell builds for an arrival, so a reload can count again and one person can be counted more than once. Crawlers, link-preview fetchers, requests with no browser identity and browser prefetch requests are not counted, nor are pages served from a saved copy such as HTML Cache or a CDN. Daily counts are deleted after 400 days. A source's all-time total is kept while it still has a daily count in that period and is deleted with its last one. That clean-up needs background jobs running.
+Each count is a page Capell sends for an arrival, also from the copy HTML Cache keeps. A reload counts again, so one person can be counted more than once. Crawlers and link previews are not counted, nor are prefetches or requests without a browser identity. A CDN's own copies never are. Daily counts are deleted after 400 days. A source's all-time total is kept while it still has a daily count in that period and is deleted with its last one. That clean-up needs background jobs running.
 
 The admin report offers preset periods up to all time, or a custom range, for each site you can see.
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/referer).
 - **Licence:** Published under MIT in `composer.json`.
-- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.78`, `capell-app/core ^1.0.87`, `capell-app/frontend ^1.0.71`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.5`, `spatie/laravel-package-tools ^1.14.1`, `spatie/laravel-referer ^1.9`.
+- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.100`, `capell-app/core ^1.0.100`, `capell-app/frontend ^1.0.71`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-data ^4.5`, `spatie/laravel-package-tools ^1.14.1`, `spatie/laravel-referer ^1.9`.
 - **Install:** `composer require capell-app/referer:@beta`.
 
 ## Quick Start
@@ -33,7 +33,7 @@ Typed Actions, bounded validation, atomic upserts, and focused tests keep the pr
 
 ## Limits And Pitfalls
 
-- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.78`, `capell-app/core ^1.0.87`, `capell-app/frontend ^1.0.71`.
+- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.100`, `capell-app/core ^1.0.100`, `capell-app/frontend ^1.0.71`.
 - Run migrations before opening package resources or public routes.
 - Keep the host Laravel scheduler running so package-registered schedules can execute: `capell:referer:prune (daily; package registered)`.
 - Keep public Blade and cached HTML free of authoring markers, model IDs, permissions, signed editor URLs, and lazy database queries.
@@ -50,7 +50,7 @@ Typed Actions, bounded validation, atomic upserts, and focused tests keep the pr
 - Required packages: `capell-app/admin`, `capell-app/core`, `capell-app/frontend`.
 - Admin navigation: declares `admin-page: RefererAdminPageContribution`; each Filament page or resource controls its own navigation visibility.
 - Admin/editor extensions: `dashboard-widget: RefererDashboardFilamentWidgetsContribution`.
-- Permissions: `View:RefererPage`; Shield-generated page permissions for `Capell\Referer\Filament\Pages\RefererPage` (names and grants depend on host Shield configuration).
+- Permissions: `View:RefererPage`.
 - Public routes: none declared.
 - Database changes: package migrations are declared.
 - Config: `config/capell-referer.php`.
@@ -71,6 +71,8 @@ Typed Actions, bounded validation, atomic upserts, and focused tests keep the pr
 ## Upgrading
 
 No manual steps between minor versions.
+
+Read [CHANGELOG.md](CHANGELOG.md) before upgrading.
 
 ## Next Steps
 

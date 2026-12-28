@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\Referer\Filament\Widgets;
 
 use Capell\Admin\Contracts\CapellFilamentWidgetContract;
+use Capell\Admin\Support\Permissions\CapellAbility;
 use Capell\Admin\Support\SiteScope;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Models\Site;
@@ -33,7 +34,7 @@ final class TopRefererSourcesFilamentWidget extends BaseWidget implements Capell
     public static function canView(): bool
     {
         return CapellCore::isPackageInstalled('capell-app/referer')
-            && (auth()->user()?->can('View:RefererPage') ?? false);
+            && (CapellAbility::allows('View:RefererPage'));
     }
 
     public static function settingsKey(): string

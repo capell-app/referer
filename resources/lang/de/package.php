@@ -16,7 +16,7 @@ return [
         'storage_failed' => 'Der Referrer-Zählerspeicher ist nicht verfügbar.',
         'storage_remediation' => 'Führen Sie die Migrationen des Pakets Referers aus.',
         'middleware_label' => 'Referrer: Erfassung öffentlicher Besuche registriert',
-        'middleware_passed' => 'Die Referrer-Middleware ist nach der Grenze des anonymen HTML-Caches registriert.',
+        'middleware_passed' => 'Die Referrer-Middleware ist registriert, sodass auch Seiten aus einer gespeicherten Kopie gezählt werden.',
         'middleware_failed' => 'Die Referrer-Middleware ist nicht registriert.',
         'middleware_remediation' => 'Leeren Sie den Bootstrap-Cache der Anwendung und prüfen Sie, ob das Paket installiert ist.',
         'write_label' => 'Referrer: Besuchszahlen schreibbar',

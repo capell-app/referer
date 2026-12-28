@@ -37,7 +37,7 @@
         {
             "id": "referer-cache-hit-boundary",
             "surface": "frontend",
-            "reason": "Core currently short-circuits HTML-cache hits before frontend site resolution and exposes no cache-hit extension hook, so this boundary remains documented as an integration gap."
+            "reason": "Visits to a page served from a stored copy are counted after the answer is sent. Nothing about it shows on a screen of its own, so the middleware tests prove it instead."
         }
     ],
     "fixtureCommands": ["capell:referer:screenshot-fixture"]

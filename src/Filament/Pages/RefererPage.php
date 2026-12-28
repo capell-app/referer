@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Capell\Referer\Filament\Pages;
 
 use BackedEnum;
-use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Capell\Admin\Enums\NavigationGroupEnum;
+use Capell\Admin\Filament\Concerns\HasCapellPageShield;
+use Capell\Admin\Support\Permissions\CapellAbility;
 use Capell\Admin\Support\SiteScope;
 use Capell\Core\Models\Site;
 use Capell\Referer\Actions\BuildRefererReportAction;
@@ -23,7 +24,7 @@ use Spatie\Permission\PermissionRegistrar;
 
 final class RefererPage extends Page
 {
-    use HasPageShield;
+    use HasCapellPageShield;
 
     #[Url]
     public ?int $siteId = null;
@@ -62,7 +63,7 @@ final class RefererPage extends Page
     #[Override]
     public static function canAccess(): bool
     {
-        return auth()->user()?->can('View:RefererPage') ?? false;
+        return CapellAbility::allows('View:RefererPage');
     }
 
     #[Override]

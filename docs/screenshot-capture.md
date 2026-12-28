@@ -21,5 +21,5 @@ The capture waits for the actual Google row with 128 requests; an empty or
 unavailable report cannot satisfy that selector. The real-page regression test
 also checks Google's 57.1% share and site selection.
 
-The cache-hit collection limitation documented in `screenshots.json` is separate
-from this admin report capture. This fixture does not claim to resolve it.
+The fixture seeds counts directly. It does not show that a stored page is counted; the
+middleware tests do.

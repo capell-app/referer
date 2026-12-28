@@ -11,6 +11,7 @@ use Capell\Referer\Actions\ResolveRefererWindowAction;
 use Capell\Referer\Actions\ResolveReferralSourceAction;
 use Capell\Referer\Data\RefererReportRowData;
 use Capell\Referer\Data\ReferralSourceData;
+use Capell\Tests\Support\LaravelDefaultCache;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Blueprint;
@@ -97,6 +98,26 @@ it('normalises recognised, unknown, and unsafe referral headers without persisti
     expect(ResolveReferralSourceAction::run(requestWithReferer('https://alias.example.net/page', 'www.other-site.test'), $site))
         ->toBeNull();
 });
+
+it('puts AI assistants in one named source, and leaves the other addresses of the same companies alone', function (string $referer, string $source): void {
+    $site = new Site;
+    $site->setAttribute('id', 7);
+
+    expect(ResolveReferralSourceAction::run(requestWithReferer($referer), $site))->toEqual(new ReferralSourceData($source));
+
+    foreach (['en', 'de'] as $locale) {
+        expect(trans('capell-referer::sources.' . $source, [], $locale))->not->toContain('capell-referer::');
+    }
+})->with([
+    ['https://chatgpt.com/', 'ai_assistants'],
+    ['https://www.perplexity.ai/search/capell', 'ai_assistants'],
+    ['https://claude.ai/', 'ai_assistants'],
+    ['https://copilot.microsoft.com/', 'ai_assistants'],
+    ['https://gemini.google.com/', 'ai_assistants'],
+    ['https://www.google.com/', 'google'],
+    ['https://www.microsoft.com/', 'other_external'],
+    ['https://notclaude.ai/', 'other_external'],
+]);
 
 it('rejects private hosts after IDNA normalisation', function (): void {
     $site = new Site;
@@ -304,3 +325,20 @@ function requestWithReferer(string $referer, string $host = 'www.example.com'): 
         'HTTP_REFERER' => $referer,
     ]);
 }
+
+it('shows a report again from a cache that keeps no objects', function (string $preset): void {
+    LaravelDefaultCache::use();
+    $site = new Site;
+    $site->setAttribute('id', 7);
+    DB::table('referer_daily_counts')->insert(['site_id' => 7, 'date' => '2026-09-13', 'source_key' => 'google', 'count' => 3]);
+    DB::table('referer_source_totals')->insert(['site_id' => 7, 'source_key' => 'google', 'count' => 3, 'collection_started_on' => '2026-09-01']);
+    $window = ResolveRefererWindowAction::run($preset);
+
+    $first = BuildRefererReportAction::run($site, $window);
+    DB::table('referer_daily_counts')->delete();
+    DB::table('referer_source_totals')->delete();
+
+    expect($first->available)->toBeTrue()
+        ->and($first->measuredRequests)->toBe(3)
+        ->and(BuildRefererReportAction::run($site, $window))->toEqual($first);
+})->with(['last-30-days', 'all-time']);

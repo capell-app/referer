@@ -3,10 +3,12 @@
 declare(strict_types=1);
 
 use Capell\Core\Models\Site;
+use Capell\Core\Models\SiteDomain;
 use Capell\Frontend\Contracts\FrontendContextReader;
 use Capell\Referer\Http\Middleware\RecordRefererMiddleware;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
+use Illuminate\Support\Defer\DeferredCallbackCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpFoundation\Response;
@@ -33,6 +35,70 @@ beforeEach(function (): void {
     });
 });
 
+/** Laravel runs deferred work once the answer has left; a test has to say when that is. */
+function afterTheAnswerIsSent(): void
+{
+    resolve(DeferredCallbackCollection::class)->invoke();
+}
+
+/**
+ * A page HTML Cache answers itself: nothing further in ran, so no site was loaded.
+ *
+ * @param  array<string, string>  $server
+ */
+function storedPageVisit(string $url, string $referer, int $status = Response::HTTP_OK, array $server = []): Response
+{
+    $context = Mockery::mock(FrontendContextReader::class);
+    $context->shouldReceive('site')->andReturnNull();
+    $context->shouldReceive('isError')->andReturnFalse();
+
+    $request = Request::create($url, 'GET', [], [], [], [
+        'HTTP_REFERER' => $referer,
+        'HTTP_USER_AGENT' => 'Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/130.0 Safari/537.36',
+        ...$server,
+    ]);
+
+    return (new RecordRefererMiddleware($context))->handle($request, static fn (): Response => new Response(
+        $status === Response::HTTP_NOT_MODIFIED ? '' : '<html>stored</html>',
+        $status,
+        ['Content-Type' => 'text/html', 'X-Frontend-Cache' => 'HIT'],
+    ));
+}
+
+it('counts a visit to a stored page, and asks the database nothing before the answer is sent', function (int $status): void {
+    $domain = SiteDomain::factory()->create(['scheme' => 'https', 'domain' => 'www.example.com', 'path' => null]);
+    SiteDomain::factory()->create(['scheme' => 'https', 'domain' => 'other.example.org', 'path' => null]);
+
+    DB::enableQueryLog();
+    $response = storedPageVisit('https://www.example.com/about', 'https://chatgpt.com/', $status);
+
+    expect(DB::getQueryLog())->toBe([])
+        ->and($response->getStatusCode())->toBe($status);
+
+    afterTheAnswerIsSent();
+
+    expect(DB::table('referer_daily_counts')->get(['site_id', 'source_key', 'count'])->map(fn (object $row): array => (array) $row)->all())
+        ->toBe([['site_id' => $domain->site_id, 'source_key' => 'ai_assistants', 'count' => 1]]);
+})->with([
+    'sent in full' => [Response::HTTP_OK],
+    'the browser still held it' => [Response::HTTP_NOT_MODIFIED],
+]);
+
+it('does not count a stored page for crawlers, prefetches, visits from the site itself or unknown addresses', function (string $url, string $referer, int $status, array $server): void {
+    SiteDomain::factory()->create(['scheme' => 'https', 'domain' => 'www.example.com', 'path' => null]);
+
+    storedPageVisit($url, $referer, $status, $server);
+    afterTheAnswerIsSent();
+
+    expect(DB::table('referer_daily_counts')->count())->toBe(0);
+})->with([
+    'crawler' => ['https://www.example.com/', 'https://chatgpt.com/', 200, ['HTTP_USER_AGENT' => 'Mozilla/5.0 (compatible; Googlebot/2.1)']],
+    'prefetch' => ['https://www.example.com/', 'https://chatgpt.com/', 200, ['HTTP_SEC_PURPOSE' => 'prefetch']],
+    'from the site itself' => ['https://www.example.com/', 'https://www.example.com/news', 200, []],
+    'no site at the address' => ['https://unknown.example.net/', 'https://chatgpt.com/', 200, []],
+    'stored error page' => ['https://www.example.com/', 'https://chatgpt.com/', 404, []],
+]);
+
 it('records an external referrer after a successful HTML origin response without changing the response', function (): void {
     $site = new Site;
     $site->setAttribute('id', 12);
@@ -53,6 +119,9 @@ it('records an external referrer after a successful HTML origin response without
         ['Content-Type' => 'text/html; charset=UTF-8'],
     ));
 
+    expect(DB::table('referer_daily_counts')->count())->toBe(0);
+    afterTheAnswerIsSent();
+
     expect($response->getStatusCode())->toBe(Response::HTTP_OK)
         ->and(DB::table('referer_daily_counts')->where('site_id', 12)->value('count'))->toBe(1);
 });
@@ -71,6 +140,7 @@ it('does not collect assets, redirects, or non-HTML responses', function (): voi
     $middleware->handle($asset, $next);
     $middleware->handle($redirect, $next);
     $middleware->handle($json, static fn (): Response => new Response('{}', Response::HTTP_OK, ['Content-Type' => 'application/json']));
+    afterTheAnswerIsSent();
 
     expect(DB::table('referer_daily_counts')->count())->toBe(0);
 });
@@ -88,6 +158,7 @@ it('does not count crawlers, prefetches or prerenders', function (array $server)
     ]);
 
     $middleware->handle($request, static fn (): Response => new Response('<html></html>', Response::HTTP_OK, ['Content-Type' => 'text/html']));
+    afterTheAnswerIsSent();
 
     expect(DB::table('referer_daily_counts')->count())->toBe(0);
 })->with([
@@ -113,6 +184,7 @@ it('skips requests that are not public page views', function (string $method, st
     ]);
 
     $middleware->handle($request, static fn (): Response => new Response('<html></html>', Response::HTTP_OK, ['Content-Type' => 'text/html']));
+    afterTheAnswerIsSent();
 
     expect(DB::table('referer_daily_counts')->count())->toBe(0);
 })->with([
@@ -140,6 +212,7 @@ it('does not count error pages or requests without a resolved site', function (b
     ]);
 
     $response = $middleware->handle($request, static fn (): Response => new Response('<html>page</html>', Response::HTTP_OK, ['Content-Type' => 'text/html']));
+    afterTheAnswerIsSent();
 
     expect($response->getContent())->toBe('<html>page</html>')
         ->and(DB::table('referer_daily_counts')->count())->toBe(0);
@@ -160,6 +233,7 @@ it('never lets a measurement failure change page delivery', function (): void {
     ]);
 
     $response = $middleware->handle($request, static fn (): Response => new Response('<html>page</html>', Response::HTTP_OK, ['Content-Type' => 'text/html']));
+    afterTheAnswerIsSent();
 
     expect($response->getStatusCode())->toBe(Response::HTTP_OK)
         ->and($response->getContent())->toBe('<html>page</html>');

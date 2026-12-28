@@ -5,12 +5,12 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "3c096a9940bb7f6d79d427014b15d6d3c7b7fcd2",
+                "commit": "84ab4accf950b99c16766c993b139cf085a882e2",
                 "providers": {
                     "Providers/AdminServiceProvider.php": "7679cce4da4e14d6a3f746e92d44422a508cfdb0ae5d16de59d6e74485b9bd3d",
                     "Providers/ConsoleServiceProvider.php": "7f9ff69aa0546a026ca496d8f08e19011db2298d3aa7c446dc188ff053445531",
                     "Providers/MigrationMetadataServiceProvider.php": "bcbdf8d194600795a46d06a91595382477f59eae7a1f8c7f925cea7766d65c64",
-                    "Providers/RefererServiceProvider.php": "40d42560f64710b8c72c8b888d35313314c0f250e7915f605037864a44a5c441"
+                    "Providers/RefererServiceProvider.php": "b39ebb07e8bc0f4f5627a2242c6e133d3255e8790de7686739b8d920e864fb33"
                 },
                 "configure": null
             },
@@ -56,6 +56,13 @@
                         "max_header_length": 2048,
                         "max_source_mappings": 500,
                         "retention_days": 400,
+                        "source_mappings.ai_assistants": [
+                            "chatgpt.com",
+                            "perplexity.ai",
+                            "claude.ai",
+                            "copilot.microsoft.com",
+                            "gemini.google.com"
+                        ],
                         "source_mappings.bing": ["bing.com"],
                         "source_mappings.duckduckgo": ["duckduckgo.com"],
                         "source_mappings.facebook": ["facebook.com", "fb.com"],
@@ -86,6 +93,12 @@
                     "capell-referer.max_source_mappings",
                     "capell-referer.retention_days",
                     "capell-referer.source_mappings",
+                    "capell-referer.source_mappings.ai_assistants",
+                    "capell-referer.source_mappings.ai_assistants.0",
+                    "capell-referer.source_mappings.ai_assistants.1",
+                    "capell-referer.source_mappings.ai_assistants.2",
+                    "capell-referer.source_mappings.ai_assistants.3",
+                    "capell-referer.source_mappings.ai_assistants.4",
                     "capell-referer.source_mappings.bing",
                     "capell-referer.source_mappings.bing.0",
                     "capell-referer.source_mappings.duckduckgo",
@@ -140,8 +153,8 @@
                     "groups": {
                         "capell-frontend": [
                             {
-                                "after": "frontend.anonymous_cacheable_render",
-                                "before": null,
+                                "after": "frontend.language_detect",
+                                "before": "web",
                                 "entry": "Capell\\Referer\\Http\\Middleware\\RecordRefererMiddleware"
                             }
                         ]
@@ -263,11 +276,6 @@
                             }
                         }
                     },
-                    "Capell\\Admin\\Support\\CapellAdminManager": {
-                        "suppressedExtensionPageNavigation": {
-                            "Capell\\Referer\\Filament\\Pages\\RefererPage": true
-                        }
-                    },
                     "Capell\\Admin\\Support\\Dashboard\\DashboardFilamentWidgetRegistry": {
                         "items": {
                             "main:Capell\\Referer\\Filament\\Widgets\\TopRefererSourcesFilamentWidget": "Capell\\Referer\\Filament\\Widgets\\TopRefererSourcesFilamentWidget",
@@ -353,6 +361,13 @@
                         "max_header_length": 2048,
                         "max_source_mappings": 500,
                         "retention_days": 400,
+                        "source_mappings.ai_assistants": [
+                            "chatgpt.com",
+                            "perplexity.ai",
+                            "claude.ai",
+                            "copilot.microsoft.com",
+                            "gemini.google.com"
+                        ],
                         "source_mappings.bing": ["bing.com"],
                         "source_mappings.duckduckgo": ["duckduckgo.com"],
                         "source_mappings.facebook": ["facebook.com", "fb.com"],
@@ -383,6 +398,12 @@
                     "capell-referer.max_source_mappings",
                     "capell-referer.retention_days",
                     "capell-referer.source_mappings",
+                    "capell-referer.source_mappings.ai_assistants",
+                    "capell-referer.source_mappings.ai_assistants.0",
+                    "capell-referer.source_mappings.ai_assistants.1",
+                    "capell-referer.source_mappings.ai_assistants.2",
+                    "capell-referer.source_mappings.ai_assistants.3",
+                    "capell-referer.source_mappings.ai_assistants.4",
                     "capell-referer.source_mappings.bing",
                     "capell-referer.source_mappings.bing.0",
                     "capell-referer.source_mappings.duckduckgo",

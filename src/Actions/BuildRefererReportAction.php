@@ -18,16 +18,22 @@ use Lorisleiva\Actions\Concerns\AsObject;
 use Throwable;
 use UnexpectedValueException;
 
+/**
+ * @phpstan-type CachedRow array{sourceKey: string, label: string, count: int, share: float}
+ * @phpstan-type CachedReport array{rows: list<CachedRow>, measuredRequests: int, generatedAt: string, collectionStartedOn: string|null, availableThroughOn: string|null, available: bool}
+ */
 final class BuildRefererReportAction
 {
     use AsFake;
     use AsObject;
 
+    private const string CACHED_DATE_FORMAT = 'Y-m-d H:i:s.u';
+
     public function __construct(private readonly RefererHealthSignal $healthSignal) {}
 
     public static function cacheKey(int|string $siteId, RefererWindowData $window): string
     {
-        return 'capell-referer.report.' . $siteId . '.' . $window->cacheKey();
+        return 'capell-referer.report-values.' . $siteId . '.' . $window->cacheKey();
     }
 
     public static function lockKey(int|string $siteId, RefererWindowData $window): string
@@ -42,13 +48,14 @@ final class BuildRefererReportAction
         $ttl = $this->positiveConfigInteger('capell-referer.cache_ttl_seconds', 60);
 
         try {
-            $report = Cache::lock(self::lockKey($siteId, $window), 5)->get(
+            /** @var CachedReport|false $cached */
+            $cached = Cache::lock(self::lockKey($siteId, $window), 5)->get(
                 function () use ($key, $siteId, $ttl, $window): mixed {
-                    return Cache::remember($key, now()->addSeconds($ttl), function () use ($siteId, $window): RefererReportData {
+                    return Cache::remember($key, now()->addSeconds($ttl), function () use ($siteId, $window): array {
                         try {
-                            return $this->build($siteId, $window);
+                            return $this->toCacheArray($this->build($siteId, $window));
                         } catch (Throwable) {
-                            return $this->unavailableReport($window);
+                            return $this->toCacheArray($this->unavailableReport($window));
                         }
                     });
                 },
@@ -57,9 +64,11 @@ final class BuildRefererReportAction
             return $this->unavailableReport($window);
         }
 
-        if (! $report instanceof RefererReportData) {
+        if (! is_array($cached)) {
             return $this->unavailableReport($window);
         }
+
+        $report = $this->fromCacheArray($cached, $window);
 
         if (! $report->available || ! $this->healthSignal->hasRecentWriteFailure()) {
             return $report;
@@ -73,6 +82,47 @@ final class BuildRefererReportAction
             collectionStartedOn: $report->collectionStartedOn,
             availableThroughOn: $report->availableThroughOn,
             collectionInterrupted: true,
+        );
+    }
+
+    /**
+     * Plain values, not the report itself: Laravel's default cache setting cannot read an object back.
+     *
+     * @return CachedReport
+     */
+    private function toCacheArray(RefererReportData $report): array
+    {
+        return [
+            'rows' => array_values($report->rows->map(static fn (RefererReportRowData $row): array => [
+                'sourceKey' => $row->sourceKey,
+                'label' => $row->label,
+                'count' => $row->count,
+                'share' => $row->share,
+            ])->all()),
+            'measuredRequests' => $report->measuredRequests,
+            'generatedAt' => $report->generatedAt->format(self::CACHED_DATE_FORMAT),
+            'collectionStartedOn' => $report->collectionStartedOn?->format(self::CACHED_DATE_FORMAT),
+            'availableThroughOn' => $report->availableThroughOn?->format(self::CACHED_DATE_FORMAT),
+            'available' => $report->available,
+        ];
+    }
+
+    /** @param  CachedReport  $cached */
+    private function fromCacheArray(array $cached, RefererWindowData $window): RefererReportData
+    {
+        return new RefererReportData(
+            rows: new Collection(array_map(static fn (array $row): RefererReportRowData => new RefererReportRowData(
+                sourceKey: $row['sourceKey'],
+                label: $row['label'],
+                count: $row['count'],
+                share: $row['share'],
+            ), $cached['rows'])),
+            measuredRequests: $cached['measuredRequests'],
+            window: $window,
+            generatedAt: CarbonImmutable::parse($cached['generatedAt'], 'UTC'),
+            collectionStartedOn: $this->dateOrNull($cached['collectionStartedOn']),
+            availableThroughOn: $this->dateOrNull($cached['availableThroughOn']),
+            available: $cached['available'],
         );
     }
 

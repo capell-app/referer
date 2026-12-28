@@ -85,8 +85,9 @@ final class RefererServiceProvider extends AbstractPackageServiceProvider
             return $this;
         }
 
-        $configure = static fn (FrontendRouteMiddlewareRegistry $registry): FrontendRouteMiddlewareRegistry => $registry->insertAfter(
-            'frontend.anonymous_cacheable_render',
+        // Outside `web`: a page cache answers from its stored copy just after it, and nothing further in runs then.
+        $configure = static fn (FrontendRouteMiddlewareRegistry $registry): FrontendRouteMiddlewareRegistry => $registry->insertBefore(
+            'web',
             [RecordRefererMiddleware::class],
         );
 

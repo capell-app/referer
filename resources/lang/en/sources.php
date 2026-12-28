@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'ai_assistants' => 'AI assistants',
     'google' => 'Google',
     'bing' => 'Bing',
     'duckduckgo' => 'DuckDuckGo',

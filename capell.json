@@ -195,11 +195,11 @@
             },
             {
                 "question": "Which websites does the report name?",
-                "answer": "Google, Facebook and six other well-known sites. Every other website that sends people to yours is grouped as Other external, and a developer must add any other site you want named."
+                "answer": "Google, Facebook and six other well-known sites. ChatGPT and four other assistants are grouped as AI assistants. Every other website that sends people to yours is grouped as Other external, and a developer must add any other site you want named."
             },
             {
                 "question": "Why might the numbers differ from my real visitors?",
-                "answer": "A reload can count again, so one person can be counted more than once. Crawlers, link-preview fetchers and prefetch requests are skipped, and so are pages served from a saved copy such as one held by HTML Cache or a CDN."
+                "answer": "A reload can count again, so one person can be counted more than once. Crawlers, link-preview fetchers and prefetch requests are skipped. A page sent from the copy HTML Cache keeps is counted, and a copy a CDN answers with itself is not."
             },
             {
                 "question": "How long are the counts kept?",

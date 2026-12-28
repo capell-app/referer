@@ -47,6 +47,7 @@ Referers is an **Available** Capell package in the **Capell Marketing & Growth**
 - `BuildRefererReportAction`
 - `PruneRefererCountsAction`
 - `RecordRefererCountAction`
+- `RecordRefererVisitAction`
 - `RefererHealthSignal`
 - `ResolveRefererWindowAction`
 - `ResolveReferralSourceAction`

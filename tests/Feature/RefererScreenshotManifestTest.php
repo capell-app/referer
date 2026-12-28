@@ -27,3 +27,13 @@ it('declares the fixture command and a required marketplace report capture', fun
         // The capture recipe exists before a real image can be advertised in the Marketplace.
         ->and($entry['screenshotPath'] ?? null)->toBe('packages/referer/docs/screenshots/referer-admin-report.png');
 });
+
+it('tells buyers what is counted as the guide does: stored pages are, and AI assistants have a name', function (): void {
+    $manifest = json_decode((string) file_get_contents(__DIR__ . '/../../capell.json'), true, flags: JSON_THROW_ON_ERROR);
+    $answers = implode(' ', array_column((array) data_get($manifest, 'marketplace.faq', []), 'answer'));
+
+    // The listing went on saying a page from HTML Cache's copy was skipped after such pages began to count.
+    expect($answers)->not->toContain('saved copy')
+        ->and($answers)->toContain('copy HTML Cache keeps is counted')
+        ->and($answers)->toContain((string) trans('capell-referer::sources.ai_assistants', [], 'en'));
+});
