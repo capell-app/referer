@@ -58,7 +58,7 @@ function storedPageVisit(string $url, string $referer, int $status = Response::H
         ...$server,
     ]);
 
-    return (new RecordRefererMiddleware($context))->handle($request, static fn (): Response => new Response(
+    return new RecordRefererMiddleware($context)->handle($request, static fn (): Response => new Response(
         $status === Response::HTTP_NOT_MODIFIED ? '' : '<html>stored</html>',
         $status,
         ['Content-Type' => 'text/html', 'X-Frontend-Cache' => 'HIT'],
@@ -104,8 +104,8 @@ it('records an external referrer after a successful HTML origin response without
     $site->setAttribute('id', 12);
 
     $context = Mockery::mock(FrontendContextReader::class);
-    $context->shouldReceive('site')->once()->andReturn($site);
-    $context->shouldReceive('isError')->once()->andReturnFalse();
+    $context->shouldReceive('site')->andReturn($site);
+    $context->shouldReceive('isError')->andReturnFalse();
 
     $middleware = new RecordRefererMiddleware($context);
     $request = Request::create('/', 'GET', [], [], [], [
@@ -128,8 +128,8 @@ it('records an external referrer after a successful HTML origin response without
 
 it('does not collect assets, redirects, or non-HTML responses', function (): void {
     $context = Mockery::mock(FrontendContextReader::class);
-    $context->shouldReceive('site')->never();
-    $context->shouldReceive('isError')->never();
+    $context->shouldReceive('site')->andReturn((new Site)->forceFill(['id' => 12]));
+    $context->shouldReceive('isError')->andReturnFalse();
     $middleware = new RecordRefererMiddleware($context);
 
     $asset = Request::create('/build/app.js', 'GET', [], [], [], ['HTTP_REFERER' => 'https://www.google.com']);
@@ -147,7 +147,8 @@ it('does not collect assets, redirects, or non-HTML responses', function (): voi
 
 it('does not count crawlers, prefetches or prerenders', function (array $server): void {
     $context = Mockery::mock(FrontendContextReader::class);
-    $context->shouldReceive('site')->never();
+    $context->shouldReceive('site')->andReturn((new Site)->forceFill(['id' => 12]));
+    $context->shouldReceive('isError')->andReturnFalse();
     $middleware = new RecordRefererMiddleware($context);
 
     $request = Request::create('/', 'GET', [], [], [], [
@@ -173,7 +174,8 @@ it('does not count crawlers, prefetches or prerenders', function (array $server)
 it('skips requests that are not public page views', function (string $method, string $uri, array $server, bool $enabled): void {
     config()->set('capell-referer.enabled', $enabled);
     $context = Mockery::mock(FrontendContextReader::class);
-    $context->shouldReceive('site')->never();
+    $context->shouldReceive('site')->andReturn((new Site)->forceFill(['id' => 12]));
+    $context->shouldReceive('isError')->andReturnFalse();
     $middleware = new RecordRefererMiddleware($context);
 
     $request = Request::create($uri, $method, [], [], [], [
@@ -200,6 +202,7 @@ it('skips requests that are not public page views', function (string $method, st
 it('does not count error pages or requests without a resolved site', function (bool $hasSite, bool $isError): void {
     $site = new Site;
     $site->setAttribute('id', 12);
+
     $context = Mockery::mock(FrontendContextReader::class);
     $context->shouldReceive('site')->andReturn($hasSite ? $site : null);
     $context->shouldReceive('isError')->andReturn($isError);

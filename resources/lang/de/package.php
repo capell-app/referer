@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     'navigation' => 'Referrer',
     'title' => 'Referrer',
-    'subtitle' => 'Datenschutzfreundliche aggregierte Zählungen erfolgreicher HTML-Seitenaufrufe nach Verweisquelle.',
+    'subtitle' => 'Wie viele Besuche über jede Suchmaschine, jedes soziale Netzwerk und andere Websites kamen. Über einzelne Besucher wird nichts gespeichert.',
     'demo' => [
         'seeded' => 'Beispiel-Verweiszahlen wurden für :count Websites hinzugefügt.',
         'production_refused' => 'Beispiel-Verweiszahlen ersetzen echte Besuchszahlen und können daher in der Produktion nicht hinzugefügt werden. Führen Sie dies stattdessen auf einer lokalen oder einer Staging-Kopie aus.',

@@ -36,7 +36,7 @@ final class RefererServiceProvider extends AbstractPackageServiceProvider
             ->hasCommand(PruneRefererCountsCommand::class)
             ->hasCommand(SeedRefererDemoCommand::class)
             ->hasCommand(SeedRefererScreenshotFixtureCommand::class)
-            ->hasMigrations(['2026_09_14_000001_create_referer_counts_tables']);
+            ->hasMigrations(['2026_09_14_000001_create_referer_counts_tables', '2026_12_30_000010_index_the_columns_referer_looks_up']);
     }
 
     #[Override]

@@ -115,6 +115,10 @@ it('puts AI assistants in one named source, and leaves the other addresses of th
     ['https://copilot.microsoft.com/', 'ai_assistants'],
     ['https://gemini.google.com/', 'ai_assistants'],
     ['https://www.google.com/', 'google'],
+    ['https://www.google.at/', 'google'],
+    ['https://www.google.ch/', 'google'],
+    ['https://www.google.com.br/', 'google'],
+    ['https://google.example.com/', 'other_external'],
     ['https://www.microsoft.com/', 'other_external'],
     ['https://notclaude.ai/', 'other_external'],
 ]);

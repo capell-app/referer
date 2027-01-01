@@ -43,7 +43,10 @@ Typed Actions, bounded validation, atomic upserts, and focused tests keep the pr
 
 ![Site-scoped referral source report](docs/screenshots/referer-admin-report.png)
 
+![Close-up of the referral sources table](docs/screenshots/referer-close-up.webp)
+
 - Site-scoped referral source report (admin).
+- Close-up of the referral sources table (admin).
 
 ## Install Impact
 

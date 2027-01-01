@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     'navigation' => 'Referrers',
     'title' => 'Referrers',
-    'subtitle' => 'Privacy-preserving aggregate counts of successful HTML page requests by referral source.',
+    'subtitle' => 'How many visits came from each search engine, social site and other website. Nothing about a single visitor is kept.',
     'demo' => [
         'seeded' => 'Sample referral counts added for :count sites.',
         'production_refused' => 'Sample referral counts replace real visit counts, so they cannot be added in production. Run this on a local or staging copy instead.',

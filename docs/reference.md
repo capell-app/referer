@@ -31,6 +31,7 @@ Referers is an **Available** Capell package in the **Capell Marketing & Growth**
 ### Migrations
 
 - `packages/referer/database/migrations/2026_09_14_000001_create_referer_counts_tables.php`
+- `packages/referer/database/migrations/2026_12_30_000010_index_the_columns_referer_looks_up.php`
 
 ### Models
 
@@ -106,7 +107,7 @@ Referers is an **Available** Capell package in the **Capell Marketing & Growth**
 - Required tables: `referer_daily_counts`, `referer_source_totals`, `referer_retention_state`.
 - Models: `RefererDailyCount`, `RefererSourceTotal`.
 - Core record references in migrations: `sites via site_id`.
-- Migration files: `2026_09_14_000001_create_referer_counts_tables.php`.
+- Migration files: `2026_09_14_000001_create_referer_counts_tables.php`, `2026_12_30_000010_index_the_columns_referer_looks_up.php`.
 - Migration impact: run host migrations through the package install flow before opening package surfaces.
 - Deletion/retention behaviour: migrations declare cascade-on-delete relationships; retention is scheduled through `capell:referer:prune` (daily; registered by the package provider).
 

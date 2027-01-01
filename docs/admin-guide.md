@@ -1,24 +1,26 @@
 # Using Referers
 
 1. Open **Referrers** in the admin Marketing and Monitoring area.
-2. Select a site from the sites available to your current actor.
-3. Choose a reporting window. Use **Custom dates** only for dates within the
+2. Select one of the sites you look after.
+3. Choose a period. Use **Custom dates** only for dates within the
    400-day daily retention period.
 4. Select **Apply filters** to load the report, or **Refresh report** to clear
    the current cached result under a short refresh lock.
 
-An unavailable report indicates that the counter tables could not be queried;
-it does not expose the underlying database error. Empty results mean that no
-successful referral-bearing HTML page requests were measured in the selected
-window.
+If the figures are not available, the report says so and keeps the cause out of
+the screen. An empty report means that nobody came from another website in the
+period.
 
-The dashboard's **Top referral sources** widget uses the same site scope and
-last-30-day window. Its **View all** link opens the full report.
+**Arrivals** counts the visits that say where they came from. A typed address or
+a bookmark does not, so those visits are not in the list.
+
+The dashboard's **Where visitors came from** card shows the same for the last
+30 days. Its **View all** link opens the full report.
 
 ## Troubleshooting
 
-| What you see                  | What it means                                                                          | What to do                                                                                                                 |
-| ----------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| The report is unavailable     | The counter tables could not be queried                                                | Check database connectivity, package migrations, and the Referers health check                                             |
-| The report is empty           | No successful referral-bearing HTML page requests were observed in the selected window | Check the window and remember that missing headers, pages a CDN answers itself, and static exports are outside this report |
-| The Referrers page is missing | The package is not installed or the actor lacks the view permission                    | Confirm installation and grant `View:RefererPage` within the existing site scope                                           |
+| What you see                  | What it means                                                       | What to do                                                                            |
+| ----------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| The report is unavailable     | The counter tables could not be queried                             | Check database connectivity, package migrations, and the Referers health check        |
+| The report is empty           | Nobody came from another website in the period                      | Choose a longer period. Pages a CDN answers itself and static exports are not counted |
+| The Referrers page is missing | The package is not installed or the actor lacks the view permission | Confirm installation and grant `View:RefererPage` within the existing site scope      |

@@ -71,7 +71,10 @@
                 "referer_source_totals",
                 "referer_retention_state"
             ],
-            "migrationFiles": ["2026_09_14_000001_create_referer_counts_tables"]
+            "migrationFiles": [
+                "2026_09_14_000001_create_referer_counts_tables",
+                "2026_12_30_000010_index_the_columns_referer_looks_up"
+            ]
         },
         {
             "type": "console-command",
@@ -207,6 +210,11 @@
             }
         ],
         "screenshots": [
+            {
+                "path": "docs/screenshots/referer-close-up.webp",
+                "alt": "Referral sources table with requests and share for Google, Bing, LinkedIn and other sites.",
+                "caption": "See which sites send you visitors and how large a share each one has."
+            },
             {
                 "path": "docs/screenshots/referer-admin-report.png",
                 "alt": "Referrers report for a demo site over 30 days listing Google, Bing, LinkedIn and Other external with counts and shares.",
